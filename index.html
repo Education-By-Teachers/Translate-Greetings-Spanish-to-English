@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Translate Greetings (ES to EN)</title>
+  <style>
+    body {
+      background: linear-gradient(to bottom right, #fff3e0, #ffffff);
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    #container {
+      max-width: 700px;
+      margin: 50px auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      padding: 30px;
+    }
+
+    #question {
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 30px;
+    }
+
+    .option {
+      background-color: #ff9800;
+      color: white;
+      font-size: 18px;
+      margin: 15px auto;
+      padding: 15px;
+      border: none;
+      width: 80%;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      display: block;
+    }
+
+    .option:hover {
+      background-color: #f57c00;
+    }
+
+    .correct {
+      background-color: #4caf50 !important;
+    }
+
+    .incorrect {
+      background-color: #f44336 !important;
+    }
+
+    #feedback {
+      font-size: 20px;
+      margin-top: 20px;
+      height: 30px;
+    }
+
+    #startScreen, #endScreen {
+      margin-top: 40px;
+    }
+
+    button.start {
+      padding: 10px 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background-color: #e65100;
+      color: white;
+      cursor: pointer;
+    }
+
+    #scoreBoard {
+      font-size: 18px;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="startScreen">
+  <h2>Translate Greetings</h2>
+  <p>Select the correct English translation for the Spanish greeting shown above.</p>
+  <button class="start" onclick="startGame()">Start - Iniciar</button>
+</div>
+
+<div id="container" style="display:none;">
+  <div id="question">Cargando...</div>
+  <button class="option" onclick="checkAnswer(this)"></button>
+  <button class="option" onclick="checkAnswer(this)"></button>
+  <button class="option" onclick="checkAnswer(this)"></button>
+  <div id="feedback"></div>
+</div>
+
+<div id="endScreen" style="display:none;">
+  <h1>Great Job!</h1>
+  <div id="scoreBoard"></div>
+  <button class="start" onclick="startGame()">Restart</button>
+</div>
+
+<script>
+const greetings = [
+  { es: "Hola", en: "Hello" },
+  { es: "¿Cómo está usted?", en: "How are you? (formal)" },
+  { es: "¿Cómo estás?", en: "How are you? (informal)" },
+  { es: "¿Y usted?", en: "And you? (formal)" },
+  { es: "¿Y tú?", en: "And you? (informal)" },
+  { es: "¿Qué tal?", en: "How are you? (informal)" },
+  { es: "Bien.", en: "Fine." },
+  { es: "Muy bien.", en: "Very well." },
+  { es: "Gracias.", en: "Thank you." },
+  { es: "Más o menos/ regular", en: "So-so" },
+  { es: "No estoy muy bien.", en: "I am not okay." },
+  { es: "Estoy (muy) mal.", en: "I’m (very) bad." },
+  { es: "No mucho.", en: "Not much." },
+  { es: "Lo siento.", en: "I’m sorry." },
+  { es: "Yo también.", en: "Me too." },
+  { es: "¿Cómo se llama?", en: "What is your name? (formal)" },
+  { es: "¿Cómo te llamas?", en: "What is your name? (informal)" },
+  { es: "Mi nombre es...", en: "My name is..." },
+  { es: "Mucho gusto.", en: "Glad to meet you." },
+  { es: "Encantado/Encantada.", en: "Pleased to meet you." }
+];
+
+let currentIndex = 0;
+let score = 0;
+let options = [];
+
+function startGame() {
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('endScreen').style.display = 'none';
+  document.getElementById('container').style.display = 'block';
+  currentIndex = 0;
+  score = 0;
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = greetings[currentIndex];
+  document.getElementById('question').textContent = q.es;
+
+  const correct = q.en;
+  const otherOptions = greetings.filter(g => g.en !== correct)
+                                .sort(() => 0.5 - Math.random())
+                                .slice(0, 2);
+
+  options = [...otherOptions.map(g => g.en), correct].sort(() => 0.5 - Math.random());
+
+  const buttons = document.querySelectorAll('.option');
+  buttons.forEach((btn, i) => {
+    btn.textContent = options[i];
+    btn.className = 'option';
+  });
+  document.getElementById('feedback').textContent = "";
+}
+
+function checkAnswer(btn) {
+  const answer = btn.textContent;
+  const correct = greetings[currentIndex].en;
+
+  if (answer === correct) {
+    btn.classList.add('correct');
+    score++;
+    document.getElementById('feedback').textContent = 'Correct!';
+  } else {
+    btn.classList.add('incorrect');
+    document.getElementById('feedback').textContent = 'Try again...';
+  }
+
+  setTimeout(() => {
+    currentIndex++;
+    if (currentIndex < greetings.length) {
+      loadQuestion();
+    } else {
+      document.getElementById('container').style.display = 'none';
+      document.getElementById('endScreen').style.display = 'block';
+      document.getElementById('scoreBoard').textContent = `You got ${score} out of ${greetings.length} correct.`;
+    }
+  }, 1000);
+}
+</script>
+</body>
+</html>
